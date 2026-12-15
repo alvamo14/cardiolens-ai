@@ -83,7 +83,7 @@ Mejor época: 24 (val Macro-AUC 0,931). Entrenado en CPU en ~2 h. Métricas comp
 
 ## Prueba rápida (sin descargar nada)
 
-El repo incluye los pesos entrenados (`models/`) y 6 ECGs reales del fold 10 (`examples/`: 4 aciertos y 2 fallos del modelo, a propósito):
+El repo incluye los pesos entrenados (`models/`) y 43 ECGs reales del fold 10 (`examples/`: 35 aciertos repartidos por patología y 8 fallos del modelo, a propósito):
 
 ```bash
 git clone https://github.com/alvamo14/cardiolens-ai.git && cd cardiolens-ai

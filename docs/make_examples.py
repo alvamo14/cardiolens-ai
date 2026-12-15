@@ -1,6 +1,6 @@
 """Genera `examples/`: ECGs reales del fold 10 para probar la app sin descargar PTB-XL.
 
-Incluye aciertos de varias clases y dos fallos del modelo (transparencia).
+Incluye aciertos de cada clase y varios fallos del modelo (transparencia).
 Uso: uv run python docs/make_examples.py
 """
 
@@ -33,20 +33,16 @@ exact = (pred == (y == 1)).all(axis=1)
 single = y.sum(axis=1) == 1
 
 
-def first(mask: np.ndarray) -> int | None:
-    idx = np.where(mask)[0]
-    return int(idx[0]) if len(idx) else None
-
-
+rng = np.random.default_rng(cfg["seed"])
+HITS_PER_CLASS, MISSES = 7, 8
 chosen: list[int] = []
-for c, name in enumerate(classes):  # un acierto claro por clase (excepto HYP, la más difícil)
-    if name == "HYP":
-        continue
-    i = first(single & (y[:, c] == 1) & exact & (probs[:, c] > 0.9) & ~np.isin(np.arange(len(y)), chosen))
-    if i is not None:
-        chosen.append(i)
-fails = np.where(single & ~exact & (y[:, 0] == 0))[0]
-chosen += [int(i) for i in fails[:2]]
+for c, name in enumerate(classes):  # aciertos variados por clase (solo ECGs con esa etiqueta)
+    pool = np.where(exact & (y[:, c] == 1) & (single if name != "HYP" else True))[0]
+    pool = np.array([i for i in pool if i not in chosen])
+    chosen += [int(i) for i in rng.choice(pool, size=min(HITS_PER_CLASS, len(pool)), replace=False)]
+fails = np.where(single & ~exact)[0]  # fallos del modelo, por transparencia
+chosen += [int(i) for i in rng.choice(fails, size=MISSES, replace=False)]
+chosen.sort(key=lambda i: int(df.index[i]))
 
 out = Path("examples")
 out.mkdir(exist_ok=True)
