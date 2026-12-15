@@ -162,7 +162,6 @@ def test_patients(_cfg: Config) -> pd.DataFrame:
     return df[df["strat_fold"].isin(_cfg["data"]["folds"]["test"])]
 
 
-@st.cache_data(show_spinner=False)
 def example_patients(_cfg: Config) -> tuple[pd.DataFrame, bool]:
     """Pacientes del fold 10. Si PTB-XL no está descargado, usa los ECGs de `examples/`."""
     try:
