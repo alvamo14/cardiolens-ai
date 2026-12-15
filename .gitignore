@@ -1,6 +1,4 @@
 data/
-models/*.pt
-models/*.npz
 .venv/
 __pycache__/
 *.pyc

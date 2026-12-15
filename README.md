@@ -81,10 +81,20 @@ Mejor época: 24 (val Macro-AUC 0,931). Entrenado en CPU en ~2 h. Métricas comp
 
 **Limitaciones.** Un solo entrenamiento (una semilla); HYP es la clase más difícil (menor prevalencia). El Grad-CAM es *temporal*: como las 12 derivaciones se mezclan en la primera convolución, indica **cuándo** pesa la señal, no en qué derivación.
 
-## Uso
+## Prueba rápida (sin descargar nada)
+
+El repo incluye los pesos entrenados (`models/`) y 6 ECGs reales del fold 10 (`examples/`: 4 aciertos y 2 fallos del modelo, a propósito):
 
 ```bash
-make setup     # uv sync
+git clone https://github.com/alvamo14/cardiolens-ai.git && cd cardiolens-ai
+uv sync
+uv run streamlit run app/streamlit_app.py
+```
+
+## Reproducir el entrenamiento
+
+```bash
+make setup     # uv sync (PyTorch solo-CPU)
 make data      # descarga idempotente de PTB-XL (~1,8 GB)
 make train     # entrena -> models/best.pt, models/scaler.npz
 make eval      # evalúa en fold 10 -> reports/metrics.json, models/thresholds.json

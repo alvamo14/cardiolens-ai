@@ -30,6 +30,7 @@ from src.utils.config import Config, load_config  # noqa: E402
 from src.utils.seed import set_seed  # noqa: E402
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "configs" / "config.yaml"
+EXAMPLES_DIR = CONFIG_PATH.parents[1] / "examples"
 
 # Orden en PTB-XL; el grid se dibuja en 2 columnas: extremidades | pecho.
 LEAD_NAMES = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"]
@@ -159,6 +160,21 @@ def load_artifacts() -> tuple[Config, ResNet1D, LeadScaler, dict[str, float]]:
 def test_patients(_cfg: Config) -> pd.DataFrame:
     df = load_labeled_dataframe(_cfg)
     return df[df["strat_fold"].isin(_cfg["data"]["folds"]["test"])]
+
+
+@st.cache_data(show_spinner=False)
+def example_patients(_cfg: Config) -> tuple[pd.DataFrame, bool]:
+    """Pacientes del fold 10. Si PTB-XL no está descargado, usa los ECGs de `examples/`."""
+    try:
+        return test_patients(_cfg), False
+    except FileNotFoundError:
+        index = json.loads((EXAMPLES_DIR / "index.json").read_text(encoding="utf-8"))
+        classes: list[str] = _cfg["data"]["classes"]
+        rows = {
+            int(ecg_id): {"age": meta["age"], "sex": meta["sex"], **{c: float(c in meta["labels"]) for c in classes}}
+            for ecg_id, meta in index.items()
+        }
+        return pd.DataFrame.from_dict(rows, orient="index").sort_index(), True
 
 
 def parse_upload(file: io.BytesIO, name: str) -> NDArray[np.float32]:
@@ -315,11 +331,7 @@ def main() -> None:
     filtered: NDArray[np.float32] | None = None
 
     if source == "Ejemplos reales":
-        try:
-            df = test_patients(cfg)
-        except FileNotFoundError:
-            st.error("No se encuentran los datos. Ejecuta `make data`.")
-            st.stop()
+        df, demo = example_patients(cfg)
         ids = df.index.tolist()
         if "patient" not in st.session_state:
             st.session_state["patient"] = ids[0]
@@ -328,12 +340,12 @@ def main() -> None:
                 st.session_state["patient"] = int(np.random.default_rng().choice(ids))
         with c_pick:
             ecg_id = st.selectbox(
-                "Paciente", ids, key="patient",
+                "Paciente" + (" (ejemplos incluidos)" if demo else ""), ids, key="patient",
                 format_func=lambda i: f"ECG {i} · {df.loc[i, 'age']:.0f} años · {'hombre' if df.loc[i, 'sex'] == 0 else 'mujer'}",
             )
         row = df.loc[ecg_id]
         truth = [c for c in classes if row[c] == 1]
-        filtered = load_record(cfg, row)
+        filtered = filter_record(np.load(EXAMPLES_DIR / f"{ecg_id}.npy"), cfg) if demo else load_record(cfg, row)
     else:
         with c_pick:
             with st.popover("Elegir archivo (.npy o .csv)", width="stretch"):

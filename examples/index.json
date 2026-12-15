@@ -1,0 +1,63 @@
+{
+  "9": {
+    "age": 55.0,
+    "sex": 0,
+    "labels": [
+      "NORM"
+    ],
+    "model_detected": [
+      "NORM"
+    ]
+  },
+  "514": {
+    "age": 61.0,
+    "sex": 1,
+    "labels": [
+      "MI"
+    ],
+    "model_detected": [
+      "MI"
+    ]
+  },
+  "128": {
+    "age": 33.0,
+    "sex": 0,
+    "labels": [
+      "STTC"
+    ],
+    "model_detected": [
+      "STTC"
+    ]
+  },
+  "157": {
+    "age": 74.0,
+    "sex": 1,
+    "labels": [
+      "CD"
+    ],
+    "model_detected": [
+      "CD"
+    ]
+  },
+  "65": {
+    "age": 62.0,
+    "sex": 0,
+    "labels": [
+      "CD"
+    ],
+    "model_detected": [
+      "NORM",
+      "CD"
+    ]
+  },
+  "116": {
+    "age": 49.0,
+    "sex": 1,
+    "labels": [
+      "STTC"
+    ],
+    "model_detected": [
+      "NORM"
+    ]
+  }
+}
