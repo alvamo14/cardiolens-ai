@@ -1,0 +1,41 @@
+[project]
+name = "cardiolens-ai"
+version = "0.1.0"
+description = "Detección multietiqueta de patologías cardíacas en ECG de 12 derivaciones (PTB-XL)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.2",
+    "wfdb>=4.1",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyyaml>=6.0",
+    "streamlit>=1.35",
+    "plotly>=5.20",
+    "matplotlib>=3.8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/streamlit_app.py" = ["E501"]  # CSS embebido

@@ -1,0 +1,55 @@
+seed: 42
+
+paths:
+  data_dir: data/ptb-xl
+  processed_dir: data/processed
+  models_dir: models
+  reports_dir: reports
+
+data:
+  sampling_rate: 100            # 100 o 500 Hz
+  duration_seconds: 10
+  url: https://physionet.org/static/published-projects/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3.zip
+  keep_zip: false
+  classes: [NORM, MI, STTC, CD, HYP]
+  min_likelihood: 0.0           # umbral de likelihood de scp_codes para asignar etiqueta
+  folds:
+    train: [1, 2, 3, 4, 5, 6, 7, 8]
+    val: [9]
+    test: [10]
+
+preprocessing:
+  lowcut_hz: 0.5
+  highcut_hz: 40.0
+  filter_order: 4
+
+augmentation:                   # solo en train
+  enabled: true
+  noise_std: 0.03
+  amplitude_range: [0.9, 1.1]
+  max_shift_seconds: 0.5
+
+model:
+  in_channels: 12
+  num_classes: 5
+  stem_channels: 32
+  stage_channels: [32, 64, 128, 256]
+  blocks_per_stage: [2, 2, 2, 2]
+  kernel_size: 7
+  dropout: 0.3
+
+train:
+  batch_size: 64
+  epochs: 30
+  lr: 0.002
+  weight_decay: 0.01
+  patience: 7
+  grad_clip: 1.0
+  num_workers: 0
+  use_pos_weight: true
+  max_train_samples: null       # null = todo el train; entero = submuestreo (solo smoke tests)
+
+evaluation:
+  n_bootstrap: 500
+  calibration_bins: 10
+  threshold_grid_size: 99
