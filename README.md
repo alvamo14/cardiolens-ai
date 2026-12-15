@@ -7,8 +7,11 @@
 ![Lint](https://img.shields.io/badge/lint-ruff-261230)
 [![CI](https://github.com/alvamo14/cardiolens-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/alvamo14/cardiolens-ai/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Demo](https://img.shields.io/badge/demo-en%20vivo-ff4b4b?logo=streamlit&logoColor=white)](https://cardiolens-ai-ylwgqmhvd4ovbgznqbx83q.streamlit.app/)
 
 Detección **multietiqueta** de patologías cardíacas en electrocardiogramas de **12 derivaciones**, con una 1D-ResNet entrenada sobre PTB-XL (21.388 ECGs clínicos etiquetados) y un dashboard clínico en Streamlit con **explicabilidad Grad-CAM**.
+
+**[Probar la demo en vivo →](https://cardiolens-ai-ylwgqmhvd4ovbgznqbx83q.streamlit.app/)** (la primera carga puede tardar unos segundos si la app estaba dormida).
 
 > ⚠️ Proyecto de investigación/portfolio. No es un dispositivo médico ni debe usarse para diagnóstico.
 
